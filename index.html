@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Демократические силы Беларуси — Анкета помощи</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+/* 1. БАЗОВЫЕ НАСТРОЙКИ И ЦВЕТА */
+:root, :root[data-theme="light"] {
+  --primary: #d00000; --bg: #fafafa; --text: #222; --card: #ffffff;
+  --border: #ddd; --input-bg: #fff; --input-border: #ccc; --error: #d32f2f;
+  --success: #2e7d32; --focus: #0066cc; --info-bg: #e3f2fd; --info-text: #0d47a1;
+  --blue-btn: #0056b3; /* Цвет синей кнопки */
+}
+:root[data-theme="dark"] {
+  --bg: #121212; --text: #e5e5e5; --card: #1e1e1e; --border: #333;
+  --input-bg: #1a1a1a; --input-border: #444; --focus: #4d94ff; --info-bg: #1a2733; --info-text: #64b5f6;
+  --blue-btn: #0069d9;
+}
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+.required { color: var(--error); font-weight: bold; margin-left: 4px; animation: blink 2s infinite; }
+
+body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 0; line-height: 1.5; transition: 0.3s; }
+.container { max-width: 800px; margin: 20px auto; background: var(--card); border-radius: 12px; box-shadow: 0 8px 20px rgba(0,0,0,0.08); border: 1px solid var(--border); overflow: hidden; }
+.content { padding: 24px; }
+
+/* 2. ШАПКА И БЕГУЩАЯ СТРОКА */
+.marquee-header { background: linear-gradient(90deg, var(--primary), #a00000); color: white; padding: 12px 0; font-weight: 700; font-size: 14px; overflow: hidden; white-space: nowrap; }
+.marquee-content { display: inline-block; padding-left: 100%; animation: marquee 35s linear infinite; }
+@keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
+
+.header { padding: 20px 24px; display: flex; align-items: center; justify-content: space-between; border-bottom: 4px solid var(--primary); background: var(--card); }
+.logo-block { display: flex; align-items: center; gap: 12px; }
+.logo-svg { width: 40px; height: 40px; }
+.logo-text span { display: block; }
+.logo-text span:first-child { font-size: 12px; text-transform: uppercase; color: var(--primary); font-weight: 700; }
+.logo-text span:last-child { font-size: 16px; font-weight: 700; }
+
+/* 3. ЭЛЕМЕНТЫ УПРАВЛЕНИЯ */
+.theme-toggle, #emergencyClear { cursor: pointer; border: none; border-radius: 6px; transition: 0.2s; }
+.theme-toggle { padding: 8px; background: var(--input-bg); border: 1px solid var(--input-border); }
+#emergencyClear { background: var(--error); color: white; padding: 8px 12px; font-size: 12px; margin-left: 10px; }
+#vpn-status { display: none; color: var(--error); font-size: 12px; margin-left: 10px; font-weight: bold; }
+
+/* 4. ИНДИКАТОР ШАГОВ (STEPPER) */
+.stepper { display: flex; justify-content: space-between; margin: 20px 0 30px; position: relative; }
+.stepper::before { content: ''; position: absolute; top: 12px; left: 0; right: 0; height: 2px; background: var(--input-border); z-index: 0; }
+.step { flex: 1; text-align: center; font-size: 13px; opacity: 0.6; position: relative; z-index: 1; background: var(--card); }
+.step.active { opacity: 1; font-weight: 700; }
+.step.done { opacity: 1; color: var(--success); }
+.step-circle { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--input-border); margin: 0 auto 6px; display: flex; align-items: center; justify-content: center; background: var(--input-bg); font-weight: bold; font-size: 12px; }
+.step.active .step-circle { border-color: var(--primary); background: var(--primary); color: #fff; }
+.step.done .step-circle { border-color: var(--success); background: var(--success); color: #fff; }
+
+/* 5. ПОЛЯ ВВОДА */
+.form-step { display: none; animation: slideUp 0.4s ease-out; }
+.form-step.active { display: block; }
+@keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+.form-group { margin-bottom: 20px; }
+label { font-size: 14px; font-weight: 600; margin-bottom: 6px; display: block; }
+.small { font-size: 12px; opacity: 0.7; margin-bottom: 8px; display: block; }
+input, textarea, select { width: 100%; padding: 12px; border-radius: 6px; border: 1px solid var(--input-border); background: var(--input-bg); color: var(--text); font-size: 15px; box-sizing: border-box; }
+.error-message { color: var(--error); font-size: 13px; margin-top: 5px; display: none; }
+.error-message.visible { display: block; }
+input.error, textarea.error { border-color: var(--error); }
+.checkbox-row { display: flex; align-items: flex-start; gap: 10px; padding: 4px 0; }
+.checkbox-row input { width: 18px; height: 18px; margin-top: 2px; cursor: pointer; }
+.file-upload-label { border: 2px dashed var(--input-border); padding: 20px; text-align: center; border-radius: 8px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.file-upload-input { display: none; } 
+
+/* 6. КНОПКИ */
+.actions { display: flex; justify-content: space-between; margin-top: 30px; gap: 15px; }
+.btn-primary { background: var(--primary); color: white; border: none; padding: 14px 28px; border-radius: 8px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; text-align: center;}
+.btn-secondary { background: #757575; color: white; border: none; padding: 14px 28px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+.btn-blue { background: var(--blue-btn); color: white; border: none; padding: 14px 28px; border-radius: 8px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; text-align: center; transition: 0.2s; }
+.btn-blue:hover { opacity: 0.9; transform: translateY(-1px); }
+
+#thankyou-screen { text-align: center; padding: 40px 20px; display: none; }
+.human-status { padding: 10px; margin-bottom: 15px; border-radius: 6px; font-size: 13px; display: none; }
+.human-status.verified { display: block; background: #d4edda; color: #155724; }
+
+@media (max-width: 600px) { .container { border: none; border-radius: 0; margin: 0; } .header, .content { padding: 15px; } }
+</style>
+</head>
+<body>
+
+<div class="marquee-header">
+  <div class="marquee-content">
+    ДЕМОКРАТИЧЕСКИЕ СИЛЫ БЕЛАРУСИ | ПОДДЕРЖКА ПОЛИТЗАКЛЮЧЁННЫХ | БЕЗОПАСНОСТЬ И СОЛИДАРНОСТЬ
+  </div>
+</div>
+
+<div class="container">
+  <div class="header">
+    <div class="logo-block">
+      <svg class="logo-svg" viewBox="0 0 100 100" fill="none">
+        <path d="M25 65 L50 35 L75 65" stroke="#d00000" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="50" cy="70" r="6" fill="#d00000"/>
+      </svg>
+      <div class="logo-text"><span>Платформа помощи</span><span>Открытие сбора</span></div>
+    </div>
+    <div style="display: flex; align-items: center;">
+      <button class="theme-toggle" id="themeToggle">🌙</button>
+      <button id="emergencyClear">🚨 Стереть всё</button>
+      <span id="vpn-status">⚠️ Без VPN</span>
+    </div>
+  </div>
+
+  <div class="content" id="form-screen">
+    <div style="position: absolute; left: -9999px;">
+      <input type="text" name="website_check" tabindex="-1" autocomplete="off">
+    </div>
+
+    <details style="margin-bottom: 20px; background: var(--input-bg); border: 1px solid var(--input-border); border-radius: 8px; padding: 10px;">
+      <summary style="cursor: pointer; font-weight: 600;">📌 Правила безопасности (Нажмите)</summary>
+      <div class="small" style="margin-top: 10px;">
+        <ul>
+          <li>Используйте VPN, если вы в РБ.</li>
+          <li>Не используйте карты банков РБ/РФ для получения средств.</li>
+          <li>После отправки очистите историю браузера.</li>
+        </ul>
+      </div>
+    </details>
+
+    <nav class="stepper">
+      <div class="step active" data-step="1"><div class="step-circle">1</div>Личность</div>
+      <div class="step" data-step="2"><div class="step-circle">2</div>История</div>
+      <div class="step" data-step="3"><div class="step-circle">3</div>Итог</div>
+    </nav>
+
+    <form id="helpForm" novalidate>
+      <section class="form-step active" data-step="1">
+        <div class="form-group">
+          <label>Email <span class="required">*</span></label>
+          <input type="email" id="email" name="email" required placeholder="name@proton.me">
+          <div class="error-message" id="email-error"></div>
+        </div>
+        <div class="form-group">
+          <label>ФИО <span class="required">*</span></label>
+          <input type="text" id="fullName" name="fullName" required placeholder="Иванов Иван">
+          <div class="error-message" id="fullName-error"></div>
+        </div>
+        <div class="form-group">
+          <label>Контакт (TG/Тел) <span class="required">*</span></label>
+          <input type="text" id="contact" name="contact" required placeholder="@username">
+          <div class="error-message" id="contact-error"></div>
+        </div>
+        <div class="form-group">
+          <label>Локация <span class="required">*</span></label>
+          <select id="location" name="location">
+            <option value="">-- Выберите --</option>
+            <option value="rb">Беларусь</option>
+            <option value="safe">Безопасная страна</option>
+          </select>
+          <div class="error-message" id="location-error"></div>
+        </div>
+        <div class="actions"><span></span><button type="button" class="btn-primary" id="next-1">Далее</button></div>
+      </section>
+
+      <section class="form-step" data-step="2">
+        <div class="form-group">
+          <label>Ваша история <span class="required">*</span></label>
+          <textarea id="story" name="story" style="min-height: 150px" placeholder="Опишите ситуацию..."></textarea>
+          <div class="error-message" id="story-error"></div>
+        </div>
+        
+        <div class="form-group">
+          <label>Документы (Фото/Сканы)</label>
+          <label class="file-upload-label" for="docs">
+             <span>📎 Нажмите для выбора файлов</span>
+             <div class="small">(Данные о наличии файлов будут переданы координатору)</div>
+             <input type="file" id="docs" name="docs" multiple accept=".jpg,.jpeg,.png,.pdf" class="file-upload-input">
+          </label>
+          <div id="file-list" class="small" style="text-align: center; margin-top: 5px; color: var(--success);"></div>
+        </div>
+
+        <div class="form-group">
+          <label>Сумма (EUR) <span class="required">*</span></label>
+          <input type="number" id="amount" name="amount" placeholder="500">
+          <div class="error-message" id="amount-error"></div>
+        </div>
+        <div class="form-group">
+          <label>Реквизиты <span class="required">*</span></label>
+          <textarea id="paymentDetails" name="paymentDetails" placeholder="PayPal, USDT, BTC..."></textarea>
+          <div class="error-message" id="paymentDetails-error"></div>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn-secondary" id="prev-2">Назад</button>
+          <button type="button" class="btn-primary" id="next-2">Далее</button>
+        </div>
+      </section>
+
+      <section class="form-step" data-step="3">
+        <div id="human-status" class="human-status">✅ Проверка пройдена</div>
+
+        <div class="form-group">
+           <div class="checkbox-row">
+             <input type="checkbox" id="responsibility">
+             <label for="responsibility">Подтверждаю правдивость данных <span class="required">*</span></label>
+           </div>
+           <div class="error-message" id="responsibility-error"></div>
+        </div>
+        <div class="form-group">
+           <div class="checkbox-row">
+             <input type="checkbox" id="consent">
+             <label for="consent">Согласие на обработку <span class="required">*</span></label>
+           </div>
+           <div class="error-message" id="consent-error"></div>
+        </div>
+        
+        <div class="actions">
+          <button type="button" class="btn-secondary" id="prev-3">Назад</button>
+          <button type="submit" class="btn-primary" id="submitBtn">Отправить</button>
+        </div>
+      </section>
+    </form>
+  </div>
+
+  <div id="thankyou-screen">
+    <h2>Заявка принята ✅</h2>
+    <p>Мы получили вашу анкету. Координатор свяжется с вами в Telegram.</p>
+
+    <div style="margin-top: 30px;">
+      <a href="https://6900903-ai.github.io/6900903-ai/" target="_blank" class="btn-blue" style="padding: 12px 20px; font-size: 15px;">
+        Перейти в фонд "Честный Политзек"
+      </a>
+    </div>
+
+    <div style="margin-top: 25px; padding: 15px; background: rgba(208,0,0,0.1); border-radius: 8px;">
+      Пожалуйста, нажмите кнопку "Стереть всё" или очистите историю браузера.
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  // ============================================
+  // ⚙️ НАСТРОЙКИ
+  // ============================================
+  const API_URL = 'https://black-grass-2e76.6900903.workers.dev'; 
+
+  // Управление темой (Темная/Светлая)
+  const toggle = document.getElementById('themeToggle');
+  const setTheme = (theme) => {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('theme', theme);
+    toggle.textContent = theme === 'dark' ? '☀️' : '🌙';
+  };
+  setTheme(localStorage.getItem('theme') || 'light');
+  toggle.onclick = () => setTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
+
+  // Простой детектор VPN (по IP)
+  fetch('https://api.ipify.org?format=json')
+    .then(r => r.json())
+    .then(data => {
+      // Список подсетей Белтелеком и А1 (упрощенно)
+      if (['37.214.', '178.120.', '82.209.', '93.84.', '178.121.'].some(ip => data.ip.startsWith(ip))) { 
+        document.getElementById('vpn-status').style.display = 'inline'; 
+      }
+    }).catch(()=>{});
+
+  // Эмуляция проверки на человека (движение мыши)
+  let moves = 0;
+  document.addEventListener('mousemove', () => { 
+    moves++; 
+    if(moves > 10) document.getElementById('human-status').classList.add('verified');
+  });
+  // На телефонах мыши нет, считаем тапы
+  document.addEventListener('touchstart', () => {
+    moves += 2;
+    if(moves > 5) document.getElementById('human-status').classList.add('verified');
+  });
+
+  // Навигация по шагам
+  const showStep = (n) => {
+     document.querySelectorAll('.form-step').forEach(s => s.classList.remove('active'));
+     document.querySelector(`.form-step[data-step="${n}"]`).classList.add('active');
+     document.querySelectorAll('.step').forEach((s, i) => {
+        s.classList.remove('active', 'done');
+        if(i+1 === n) s.classList.add('active');
+        if(i+1 < n) s.classList.add('done');
+     });
+     window.scrollTo(0,0);
+  };
+
+  // Валидация полей
+  const showError = (id, msg) => {
+     const el = document.getElementById(id + '-error');
+     if(el) { el.textContent = msg; el.classList.add('visible'); }
+     document.getElementById(id)?.classList.add('error');
+  };
+  const clearError = (id) => {
+     document.getElementById(id + '-error')?.classList.remove('visible');
+     document.getElementById(id)?.classList.remove('error');
+  };
+
+  const validate = (step) => {
+     let valid = true;
+     if(step === 1) {
+        ['email', 'fullName', 'contact', 'location'].forEach(id => {
+           if(!document.getElementById(id).value) { showError(id, 'Заполните это поле'); valid=false; }
+           else clearError(id);
+        });
+     }
+     if(step === 2) {
+        if(document.getElementById('story').value.length < 20) { showError('story', 'Напишите историю подробнее'); valid=false; } else clearError('story');
+        if(!document.getElementById('amount').value) { showError('amount', 'Укажите сумму'); valid=false; } else clearError('amount');
+        if(!document.getElementById('paymentDetails').value) { showError('paymentDetails', 'Укажите реквизиты'); valid=false; } else clearError('paymentDetails');
+     }
+     return valid;
+  };
+
+  // Кнопки
+  document.getElementById('next-1').onclick = () => { if(validate(1)) showStep(2); };
+  document.getElementById('next-2').onclick = () => { if(validate(2)) showStep(3); };
+  document.getElementById('prev-2').onclick = () => showStep(1);
+  document.getElementById('prev-3').onclick = () => showStep(2);
+
+  // Обработка выбора файлов
+  const fileInp = document.getElementById('docs');
+  fileInp.onchange = () => {
+     document.getElementById('file-list').textContent = fileInp.files.length > 0 ? `Выбрано файлов: ${fileInp.files.length}` : '';
+  };
+
+  // ОТПРАВКА ФОРМЫ
+  document.getElementById('helpForm').onsubmit = async (e) => {
+     e.preventDefault();
+     
+     // Ловушка для ботов
+     if(document.querySelector('[name="website_check"]').value) return;
+
+     let valid = true;
+     if(!document.getElementById('responsibility').checked) { showError('responsibility', 'Обязательно'); valid=false; } else clearError('responsibility');
+     if(!document.getElementById('consent').checked) { showError('consent', 'Обязательно'); valid=false; } else clearError('consent');
+     
+     if(!valid) return;
+
+     const btn = document.getElementById('submitBtn');
+     btn.disabled = true; btn.textContent = 'Отправка...';
+
+     const formData = new FormData(e.target);
+     
+     try {
+        const resp = await fetch(API_URL, { method: 'POST', body: formData });
+        
+        if(resp.ok) {
+           // Успех
+           document.getElementById('form-screen').style.display = 'none';
+           document.getElementById('thankyou-screen').style.display = 'block';
+           localStorage.clear();
+        } else {
+           alert('Ошибка отправки. Попробуйте еще раз.');
+        }
+     } catch(err) {
+        alert('Ошибка сети или неверный адрес API.');
+     } finally {
+        btn.disabled = false; btn.textContent = 'Отправить';
+     }
+  };
+
+  // Кнопка "Стереть всё"
+  document.getElementById('emergencyClear').onclick = () => {
+     if(confirm('Стереть все введенные данные и очистить форму?')) {
+        document.getElementById('helpForm').reset();
+        localStorage.clear();
+        location.reload();
+     }
+  };
+});
+</script>
+</body>
+</html>
